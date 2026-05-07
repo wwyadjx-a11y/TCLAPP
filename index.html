@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电视APK下载中心</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #e84040;
+      --primary-dark: #c42e2e;
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #666;
+      --border: #e8e8e8;
+      --tag-bg: #fff0f0;
+      --tag-color: #e84040;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* 顶部 header */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 0 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(232,64,64,0.3);
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .header-count {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    /* hero 区域 */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #c42e2e 100%);
+      color: white;
+      text-align: center;
+      padding: 36px 20px 40px;
+    }
+    .hero h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hero p {
+      font-size: 14px;
+      opacity: 0.88;
+      margin-bottom: 20px;
+    }
+
+    /* 搜索框 */
+    .search-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 12px 44px 12px 18px;
+      border-radius: 28px;
+      border: none;
+      font-size: 15px;
+      outline: none;
+      color: var(--text);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #aaa;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    /* 主内容 */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* 分类标签 */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* 统计行 */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .stats-row span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* APK 卡片网格 */
+    .apk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .apk-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 0.18s, transform 0.18s;
+    }
+    .apk-card:hover {
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .apk-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .apk-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: var(--tag-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .apk-info { flex: 1; min-width: 0; }
+    .apk-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .apk-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .apk-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: var(--tag-color);
+    }
+    .tag.green { background: #f0faf0; color: #2e9e2e; }
+    .tag.blue { background: #f0f4ff; color: #2e5ee8; }
+
+    .apk-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .apk-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .apk-size {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: var(--primary-dark); }
+
+    /* 无结果提示 */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      display: none;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 15px; }
+
+    /* 页脚 */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* 弹窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 340px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+    .modal-btn-row { display: flex; gap: 10px; justify-content: center; }
+    .modal-btn {
+      padding: 9px 24px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      cursor: pointer;
+      background: white;
+      color: var(--text);
+    }
+    .modal-btn.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 20px; }
+      .apk-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">📺</div>
+      <span>电视APK下载中心</span>
+    </div>
+    <span class="header-count" id="headerCount"></span>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>📺 电视应用下载中心</h1>
+  <p>专为智能电视用户提供 · 点击下载，U盘安装即可使用</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="搜索应用名称、品牌或型号…" oninput="doSearch()">
+    <span class="search-icon">🔍</span>
+  </div>
+</div>
+
+<main>
+  <div class="filter-bar" id="filterBar"></div>
+
+  <div class="stats-row">
+    <span id="statsText">共加载中…</span>
+    <span id="updateTime"></span>
+  </div>
+
+  <div class="apk-grid" id="apkGrid"></div>
+  <div class="empty-state" id="emptyState">
+    <div class="icon">🔍</div>
+    <p>没有找到相关应用，请换个关键词试试</p>
+  </div>
+</main>
+
+<footer>
+  <p>如有问题请联系客服 · 所有应用仅供购买用户使用</p>
+</footer>
+
+<!-- 下载确认弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">确认下载</h3>
+    <p id="modalDesc"></p>
+    <div class="modal-btn-row">
+      <button class="modal-btn" onclick="closeModal()">取消</button>
+      <a class="modal-btn primary" id="modalLink" href="#">开始下载</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  ★★★ 后台配置区域 — 在这里添加/修改/删除 APK ★★★
+// ============================================================
+const CONFIG = {
+  siteName: "电视APK下载中心",
+  contact: "微信: your-wechat-id",
+  updateTime: "2026-05-07",
+
+  // 分类列表（第一个是"全部"，后面是你自己定义的分类）
+  categories: ["全部", "流媒体", "工具", "游戏", "直播", "其他"],
+
+  // APK 列表
+  // 每个条目字段说明：
+  //   name     - 应用名称
+  //   desc     - 简短描述
+  //   category - 分类（必须是 categories 里面有的）
+  //   version  - 版本号
+  //   size     - 文件大小（字符串，如 "45 MB"）
+  //   date     - 更新日期
+  //   icon     - 表情图标（emoji）
+  //   tags     - 标签数组，颜色可选 red/green/blue
+  //   url      - 下载地址（填蓝奏云/123云盘/阿里云OSS等分享链接）
+  apks: [
+    {
+      name: "YouTube TV版",
+      desc: "谷歌官方 YouTube，适配大屏遥控器操作",
+      category: "流媒体",
+      version: "v2.24.1",
+      size: "38 MB",
+      date: "2026-04-20",
+      icon: "▶️",
+      tags: [{text:"热门", color:"red"}, {text:"遥控器适配", color:"green"}],
+      url: "https://your-link-here.com/youtube.apk"
+    },
+    {
+      name: "Netflix TV",
+      desc: "Netflix 官方电视版，支持 4K HDR",
+      category: "流媒体",
+      version: "v8.95",
+      size: "52 MB",
+      date: "2026-04-18",
+      icon: "🎬",
+      tags: [{text:"4K HDR", color:"blue"}, {text:"热门", color:"red"}],
+      url: "https://your-link-here.com/netflix.apk"
+    },
+    {
+      name: "Disney+ TV版",
+      desc: "迪士尼流媒体，支持全系列内容",
+      category: "流媒体",
+      version: "v3.1.2",
+      size: "44 MB",
+      date: "2026-04-15",
+      icon: "🏰",
+      tags: [{text:"流媒体", color:"blue"}],
+      url: "https://your-link-here.com/disney.apk"
+    },
+    {
+      name: "ES文件浏览器",
+      desc: "管理U盘、本地文件，安装APK必备工具",
+      category: "工具",
+      version: "v4.4.2",
+      size: "18 MB",
+      date: "2026-03-10",
+      icon: "📁",
+      tags: [{text:"必装", color:"red"}, {text:"文件管理", color:"green"}],
+      url: "https://your-link-here.com/es.apk"
+    },
+    {
+      name: "VLC媒体播放器",
+      desc: "全格式视频播放，支持本地/网络播放",
+      category: "工具",
+      version: "v3.6.0",
+      size: "30 MB",
+      date: "2026-03-22",
+      icon: "🎥",
+      tags: [{text:"全格式", color:"green"}],
+      url: "https://your-link-here.com/vlc.apk"
+    },
+    {
+      name: "Twitch TV版",
+      desc: "全球最大游戏直播平台，电视专属版",
+      category: "直播",
+      version: "v10.2",
+      size: "61 MB",
+      date: "2026-04-01",
+      icon: "🎮",
+      tags: [{text:"游戏直播", color:"blue"}],
+      url: "https://your-link-here.com/twitch.apk"
+    }
+  ]
+};
+// ============================================================
+//  配置区域结束
+// ============================================================
+
+let currentCategory = "全部";
+let currentSearch = "";
+
+function init() {
+  document.title = CONFIG.siteName;
+  document.getElementById("headerCount").textContent = `共 ${CONFIG.apks.length} 个应用`;
+  document.getElementById("updateTime").textContent = `更新：${CONFIG.updateTime}`;
+
+  // 生成分类按钮
+  const bar = document.getElementById("filterBar");
+  CONFIG.categories.forEach(cat => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (cat === "全部" ? " active" : "");
+    btn.textContent = cat;
+    btn.onclick = () => setCategory(cat);
+    bar.appendChild(btn);
+  });
+
+  renderGrid();
+}
+
+function setCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.toggle("active", b.textContent === cat);
+  });
+  renderGrid();
+}
+
+function doSearch() {
+  currentSearch = document.getElementById("searchInput").value.trim().toLowerCase();
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = document.getElementById("apkGrid");
+  const empty = document.getElementById("emptyState");
+  const stats = document.getElementById("statsText");
+
+  const filtered = CONFIG.apks.filter(apk => {
+    const matchCat = currentCategory === "全部" || apk.category === currentCategory;
+    const matchSearch = !currentSearch ||
+      apk.name.toLowerCase().includes(currentSearch) ||
+      apk.desc.toLowerCase().includes(currentSearch) ||
+      apk.category.toLowerCase().includes(currentSearch) ||
+      (apk.tags || []).some(t => t.text.toLowerCase().includes(currentSearch));
+    return matchCat && matchSearch;
+  });
+
+  stats.textContent = `共 ${filtered.length} 个应用`;
+  grid.innerHTML = "";
+
+  if (filtered.length === 0) {
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  filtered.forEach(apk => {
+    const card = document.createElement("div");
+    card.className = "apk-card";
+
+    const tagHtml = (apk.tags || []).map(t =>
+      `<span class="tag ${t.color === 'green' ? 'green' : t.color === 'blue' ? 'blue' : ''}">${t.text}</span>`
+    ).join("");
+
+    card.innerHTML = `
+      <div class="apk-header">
+        <div class="apk-icon">${apk.icon}</div>
+        <div class="apk-info">
+          <div class="apk-name">${apk.name}</div>
+          <div class="apk-sub">${apk.category} · ${apk.version}</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.5">${apk.desc}</p>
+      ${tagHtml ? `<div class="apk-tags">${tagHtml}</div>` : ""}
+      <div class="apk-footer">
+        <span class="apk-size">📦 ${apk.size} · ${apk.date}</span>
+        <button class="btn-download" onclick='openModal(${JSON.stringify(apk)})'>
+          ⬇ 下载
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function openModal(apk) {
+  document.getElementById("modalTitle").textContent = "下载 " + apk.name;
+  document.getElementById("modalDesc").textContent =
+    `版本 ${apk.version}，大小 ${apk.size}。\n下载后用U盘拷贝到电视，通过文件管理器安装即可。`;
+  document.getElementById("modalLink").href = apk.url;
+  document.getElementById("modalLink").setAttribute("download", apk.name + ".apk");
+  document.getElementById("modalOverlay").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").classList.remove("show");
+}
+
+document.getElementById("modalOverlay").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+init();
+</script>
+</body>
+</html>
